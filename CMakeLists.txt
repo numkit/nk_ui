@@ -166,7 +166,27 @@ foreach(_gk_spec IN LISTS _GK_SPECS)
 endforeach()
 
 # ── 4. Library target: numkit_nk_ui ───────────────────────────────────────
+set(NUMKIT_NK_UI_AOT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/aot")
+file(TO_CMAKE_PATH "${NUMKIT_NK_UI_AOT_INCLUDE_DIR}" NUMKIT_NK_UI_AOT_INCLUDE_DIR)
+set(NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR "")
+if(TARGET numkit_nk_lang)
+    get_target_property(_nkui_nkl_sd numkit_nk_lang SOURCE_DIR)
+    if(_nkui_nkl_sd AND EXISTS "${_nkui_nkl_sd}/include/numkit/nk_lang/ui_host.hpp")
+        set(NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR "${_nkui_nkl_sd}/include")
+    endif()
+endif()
+if(NOT NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../nk_lang/include/numkit/nk_lang/ui_host.hpp")
+    get_filename_component(NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../nk_lang/include" ABSOLUTE)
+endif()
+file(TO_CMAKE_PATH "${NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR}" NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/nk_ui_aot_paths.hpp"
+"#pragma once\n"
+"#define NUMKIT_NK_UI_AOT_INCLUDE_DIR \"${NUMKIT_NK_UI_AOT_INCLUDE_DIR}\"\n"
+"#define NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR \"${NUMKIT_NK_UI_NK_LANG_INCLUDE_DIR}\"\n")
+
 add_library(numkit_nk_ui STATIC
+    src/aot_host.cpp
     src/guikit_ui_host.cpp
     src/embedded_ui_manager.cpp
 )
@@ -176,6 +196,13 @@ target_include_directories(numkit_nk_ui
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
+    PRIVATE
+        ${CMAKE_CURRENT_BINARY_DIR}/generated
+)
+
+include(GNUInstallDirs)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/aot/numkit"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
 
 target_link_libraries(numkit_nk_ui

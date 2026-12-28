@@ -2,6 +2,7 @@
 // Reusable GuiKit implementation of numkit::nk_lang::UiHost with 0-lag immediate settle pass (§13.1).
 #include <numkit/nk_ui/guikit_ui_host.hpp>
 
+#include <keel/env.h>
 #include <keel/hash.h>
 #include <guikit/actions/button.hpp>
 #include <guikit/actions/tab_bar.hpp>
@@ -655,6 +656,9 @@ void GuiKitUiHost::canvasWidget(keel::u64 siteId, keel::f64 width, keel::f64 hei
 void runWithNativeGuiKitUiHost(keel::FunctionRef<void(nk_lang::UiHost &)> fn)
 {
     GuiKitUiHost host;
+    guikit::TestDriver headlessDrv;
+    if (auto hl = keel::env_get("NUMKIT_UI_HEADLESS"); hl && *hl == "1")
+        host.setHeadlessDriver(&headlessDrv);
     fn(host);
 }
 
