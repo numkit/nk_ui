@@ -1,6 +1,6 @@
 #pragma once
 // include/numkit/nk_ui/guikit_ui_host.hpp
-// Reusable GuiKit implementation of `numkit::nk_lang::UiHost`.
+// Reusable GuiKit implementation of `numkit::nk_ui::UiHost`.
 // Depends only on `guikit::core` (+ optional `guikit::native` for standalone MainWindow runner).
 
 #include <guikit/context.hpp>
@@ -11,7 +11,7 @@
 #include <keel/function_ref.h>
 #include <keel/hash_map.h>
 #include <keel/string.h>
-#include <numkit/nk_lang/ui_host.hpp>
+#include <numkit/nk_ui/ui_host.hpp>
 
 namespace guikit {
 class MainWindow;
@@ -20,10 +20,10 @@ class TabBarScope;
 
 namespace numkit::nk_ui {
 
-class GuiKitUiHost final : public numkit::nk_lang::UiHost
+class GuiKitUiHost final : public UiHost
 {
 public:
-    using EmbeddedRunHandler = keel::Function<void(const nk_lang::UiRunOpts &, keel::FunctionRef<void()> viewPass)>;
+    using EmbeddedRunHandler = keel::Function<void(const nk_ui::UiRunOpts &, keel::FunctionRef<void()> viewPass)>;
 
     GuiKitUiHost() = default;
     ~GuiKitUiHost() override = default;
@@ -43,19 +43,19 @@ public:
 
     void renderFrame(guikit::Context &ui, keel::FunctionRef<void()> viewPass);
 
-    void run(const nk_lang::UiRunOpts &opts, keel::FunctionRef<void()> viewPass) override;
+    void run(const nk_ui::UiRunOpts &opts, keel::FunctionRef<void()> viewPass) override;
     void wake() noexcept override;
     void toast(keel::StringRef message, keel::StringRef variant) override;
 
-    void card(keel::u64 siteId, const nk_lang::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
-    void row(keel::u64 siteId, const nk_lang::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
-    void column(keel::u64 siteId, const nk_lang::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
+    void card(keel::u64 siteId, const nk_ui::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
+    void row(keel::u64 siteId, const nk_ui::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
+    void column(keel::u64 siteId, const nk_ui::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
     void splitView(keel::u64 siteId, keel::f64 ratio, bool vertical, keel::FunctionRef<void()> body) override;
     void tabBar(keel::u64 siteId, keel::FunctionRef<void()> body) override;
     void tab(keel::u64 siteId, keel::StringRef title, keel::FunctionRef<void()> body) override;
     void modal(keel::u64 siteId, keel::StringRef title,
                keel::FunctionRef<void()> onClose, keel::FunctionRef<void()> body) override;
-    void scrollArea(keel::u64 siteId, const nk_lang::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
+    void scrollArea(keel::u64 siteId, const nk_ui::UiBoxOpts &opts, keel::FunctionRef<void()> body) override;
 
     void heading(keel::u64 siteId, keel::StringRef text, keel::i64 level) override;
     void label(keel::u64 siteId, keel::StringRef text) override;
@@ -74,7 +74,7 @@ public:
                               keel::ArrayRef<keel::String> items,
                               keel::StringRef placeholder) override;
     void canvasWidget(keel::u64 siteId, keel::f64 width, keel::f64 height,
-                      keel::FunctionRef<void(nk_lang::UiCanvas &, const nk_lang::UiRect &)> draw) override;
+                      keel::FunctionRef<void(nk_ui::UiCanvas &, const nk_ui::UiRect &)> draw) override;
 
     void invokeCanvasDraw(keel::usize idx, guikit::ICanvas &canvas, guikit::Rect bounds);
 
@@ -90,7 +90,7 @@ private:
     struct RecCanvasCmd
     {
         RecCanvasCmdKind kind = RecCanvasCmdKind::FillRect;
-        nk_lang::UiRect rect{};
+        nk_ui::UiRect rect{};
         keel::f64 radius = 0.0;
         keel::f64 minY = 0.0;
         keel::f64 maxY = 1.0;
@@ -121,13 +121,13 @@ private:
     bool skipCanvasCallbacks_ = false;
     keel::Array<RecCanvasCmd> recordedCmds_;
     keel::Array<CanvasSlice> frameCanvases_;
-    keel::HashMap<keel::u64, nk_lang::UiRect> canvasSizes_;
+    keel::HashMap<keel::u64, nk_ui::UiRect> canvasSizes_;
     keel::Array<guikit::TabBarScope *> tabBarStack_;
     keel::HashMap<keel::u64, keel::f32> splitRatios_;
     keel::HashMap<keel::u64, bool> modalOpen_;
 };
 
 /// Convenience entry point running `fn` against a fresh `GuiKitUiHost`.
-void runWithNativeGuiKitUiHost(keel::FunctionRef<void(nk_lang::UiHost &)> fn);
+void runWithNativeGuiKitUiHost(keel::FunctionRef<void(nk_ui::UiHost &)> fn);
 
 } // namespace numkit::nk_ui

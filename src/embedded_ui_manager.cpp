@@ -12,7 +12,7 @@
 #include <numkit/nk_lang/lang.hpp>
 #include <numkit/nk_lang/parser.hpp>
 #include <numkit/nk_lang/runtime.hpp>
-#include <numkit/nk_lang/ui_host.hpp>
+#include <numkit/nk_ui/ui_host.hpp>
 
 namespace numkit::nk_ui {
 
@@ -191,7 +191,7 @@ struct EmbeddedUiAppManager::Slot
         }
     }
 
-    void runEmbeddedLoop(const nk_lang::UiRunOpts &opts, keel::FunctionRef<void()> viewPass)
+    void runEmbeddedLoop(const UiRunOpts &opts, keel::FunctionRef<void()> viewPass)
     {
         {
             keel::LockGuard<keel::Mutex> lk(mu);
@@ -279,7 +279,7 @@ bool EmbeddedUiAppManager::launchSource(keel::StringRef source,
     slot->virtualPath = keel::String::from(virtualPath.empty() ? displayPath : virtualPath);
     slot->setupFn = setupFn_;
     Slot *raw = slot.get();
-    slot->uiHost.setEmbeddedRunHandler([raw](const nk_lang::UiRunOpts &opts, keel::FunctionRef<void()> viewPass) {
+    slot->uiHost.setEmbeddedRunHandler([raw](const UiRunOpts &opts, keel::FunctionRef<void()> viewPass) {
         raw->runEmbeddedLoop(opts, viewPass);
     });
 
@@ -288,12 +288,12 @@ bool EmbeddedUiAppManager::launchSource(keel::StringRef source,
         Engine appEngine{};
         nk_lang::install(appEngine);
         if (setup && *setup) (*setup)(appEngine);
-        nk_lang::setUiHost(appEngine, &raw->uiHost);
+        nk_ui::install(appEngine, &raw->uiHost);
 
         nk_lang::ExecOptions eopts{};
         eopts.entryVirtualPath = raw->virtualPath.clone();
         const auto res = nk_lang::evalSourceSafe(appEngine, raw->scriptSource.as_ref(), eopts);
-        nk_lang::setUiHost(appEngine, nullptr);
+        nk_ui::setUiHost(appEngine, nullptr);
 
         keel::LockGuard<keel::Mutex> lk(raw->mu);
         if (!res.ok) {
