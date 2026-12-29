@@ -276,13 +276,13 @@ endfunction()
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     if(NUMKIT_NK_UI_WITH_GUIKIT AND NOT TARGET guikit::core)
         set(_GK_SPECS
-            "guikit|guikit::core|guikit|https://github.com/guikit/guikit.git|76fc44afce9a80d73f095ba2a6e975288012e411"
+            "guikit|guikit::core|guikit|https://github.com/guikit/guikit.git|f04eb6508362be5b69edfff2318a940fedeb3d4a"
             "guikit_text|guikit::text|text|https://github.com/guikit/text.git|71d75663344fefc41d72f0576abc63491c8d6676"
         )
         if(NUMKIT_NK_UI_WITH_NATIVE AND NOT EMSCRIPTEN)
             list(APPEND _GK_SPECS
-                "guikit_gl|guikit::gl|gl|https://github.com/guikit/gl.git|6da677efbffe65e5cb7a48298a957d5fa022fe8b"
-                "guikit_native|guikit::native|native|https://github.com/guikit/native.git|3a611fa2fbae3e341a10884e410511a729c02b0f"
+                "guikit_gl|guikit::gl|gl|https://github.com/guikit/gl.git|58d229061d1336456378fa03b5988af058cf96b3"
+                "guikit_native|guikit::native|native|https://github.com/guikit/native.git|a8f2a2d26be87ab81308de17efa7fce7a35e6f85"
             )
         endif()
         foreach(_gk_spec IN LISTS _GK_SPECS)
